@@ -16,13 +16,28 @@ type Pattern struct {
 // GetSecretPatterns returns all regex patterns for secret detection
 func GetSecretPatterns() []Pattern {
 	patterns := []Pattern{
+		// AWS Access Key - both actual format and environment variables
 		{
 			Name:  utils.AWSAccessKey,
 			Regex: regexp.MustCompile(`AKIA[0-9A-Z]{16}`),
 		},
 		{
+			Name:  utils.AWSAccessKey,
+			Regex: regexp.MustCompile(`(?i)(aws_access_key_id|aws_access_key)\s*[:=]\s*["']?([A-Za-z0-9]{3,})["']?`),
+		},
+		// AWS Secret Key - both actual format and environment variables
+		{
 			Name:  utils.AWSSecretKey,
 			Regex: regexp.MustCompile(`[A-Za-z0-9/+=]{40}`),
+		},
+		{
+			Name:  utils.AWSSecretKey,
+			Regex: regexp.MustCompile(`(?i)(aws_secret_key|aws_secret_access_key)\s*[:=]\s*["']?([A-Za-z0-9/+=]{8,})["']?`),
+		},
+		// Minio credentials
+		{
+			Name:  utils.APIKey,
+			Regex: regexp.MustCompile(`(?i)(minio_access_key|minio_secret_key)\s*[:=]\s*["']?([A-Za-z0-9]{3,})["']?`),
 		},
 		{
 			Name:  utils.GitHubToken,
